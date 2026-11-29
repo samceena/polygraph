@@ -40,6 +40,7 @@ type Input struct {
 type Options struct {
 	ExcludeNamespaces []string
 	DisabledChecks    []string
+	EnabledChecks     []string // turn on opt-in checks
 }
 
 var DefaultExcludedNamespaces = []string{
