@@ -1,6 +1,6 @@
 .PHONY: tidy build test cover lint fmt vet check clean
 
-BINARY := kubectl-polugraph
+BINARY := kubectl-polygraph
 
 
 PKG     := github.com/samceena/polygraph
