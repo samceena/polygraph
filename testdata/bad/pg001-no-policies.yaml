@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pg001
+---
+apiVersion: apps/v1
+kid: Deployment
+metadata:
+  name: payments
+  namespace: pg001
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments
+  template:
+    metadata:
+      labels:
+        app: payments
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27
