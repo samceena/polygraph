@@ -1,4 +1,4 @@
-// this package is for analyzing, takes a typed Kubernetes object and returns findings
+// Package analyzer is Polygraph's analysis engine.
 package analyzer
 
 import (
@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Severity is used to tell how serious a finding is. Higher values mean it is more sever
+// Severity is used to tell how serious a finding is. Higher values mean it is more severe
 type Severity int
 
 const (

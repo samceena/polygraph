@@ -48,9 +48,11 @@ func TestSeverityJSONRoundTrip(t *testing.T) {
 }
 
 func TestSeverityOrdering(t *testing.T) {
-	if !(SeverityCritical > SeverityHigh && SeverityHigh >
-		SeverityMedium &&
-		SeverityMedium > SeverityLow && SeverityLow > SeverityInfo) {
-		t.Fatal("severities must be ordered info < low < medium < high < critical")
+	ordered := []Severity{SeverityInfo, SeverityLow, SeverityMedium, SeverityHigh, SeverityCritical}
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i-1] >= ordered[i] {
+			t.Errorf("%v should be less severe than %v", ordered[i-1], ordered[i])
+		}
+
 	}
 }

@@ -1,0 +1,32 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - depguard
+    - misspell
+    - errorlint
+    - gocritic
+    - unconvert
+  settings:
+    depguard:
+      rules:
+        engine-is-pure:
+          files:
+            - "**/pkg/analyzer/**"
+          deny:
+            - pkg: "k8s.io/client-go"
+              desc: "pkg/analyzer must stay pure: no cluster access"
+            - pkg: "sigs.k8s.io/controller-runtime"
+              desc: "pkg/analyzer must stay pure: no cluster access"
+    misspell:
+      locale: US
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/samceena/polygraph
