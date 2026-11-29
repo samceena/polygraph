@@ -13,7 +13,7 @@ Each check has an ID (`PGxxx`) that will never change or get reused. You can use
 
 **Opt-in checks** are off by default because they are noisy for most teams. Turn one on with `--enable-checks PG006`. PG006 is aimed at regulated environments (for example payments), where restricting outbound traffic is required.
 
-**Severity** is Polygraph's judgement of the risk. Each section below explains the reasoning and links to references.
+**Severity** is Polygraph's judgement of the risk, each section below explains the reasoning and links to references.
 
 ---
 
