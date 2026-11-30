@@ -10,6 +10,7 @@ Each check has an ID (`PGxxx`) that will never change or get reused. You can use
 | [PG004](#pg004) | Allow-all rule | High | On | NetworkPolicy | A rule allows all sources/destinations: no `from`/`to`, `namespaceSelector: {}` with no pod selector, or ingress from `0.0.0.0/0` |
 | [PG005](#pg005) | Egress to the whole internet | Medium | On | NetworkPolicy | An egress rule allows `0.0.0.0/0` or `::/0` with no `except` |
 | [PG006](#pg006) | Missing egress default-deny | Low | **Off** (opt-in) | Namespace | The namespace has policies, but none selects all pods for Egress |
+| [PG007](#pg007) | Policy not evaluated | Info | On | Any non-core policy | A Calico, Cilium, AdminNetworkPolicy or AWS policy object exists. Polygraph detects it but doesn't evaluate it, so other findings may be wrong |
 
 **Opt-in checks** are off by default because they are noisy for most teams. Turn one on with `--enable-checks PG006`. PG006 is aimed at regulated environments (for example payments), where restricting outbound traffic is required.
 
@@ -40,5 +41,9 @@ Each check has an ID (`PGxxx`) that will never change or get reused. You can use
 *Details coming.*
 
 ## PG006
+
+*Details coming.*
+
+## PG007
 
 *Details coming.*
