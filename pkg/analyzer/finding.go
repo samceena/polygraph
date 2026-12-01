@@ -1,4 +1,3 @@
-// Package analyzer is Polygraph's analysis engine.
 package analyzer
 
 import (
