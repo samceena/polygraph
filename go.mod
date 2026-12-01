@@ -5,6 +5,7 @@ go 1.27.2
 require (
 	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3
+	sigs.k8s.io/yaml v1.6.0
 )
 
 require (

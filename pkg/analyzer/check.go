@@ -11,7 +11,9 @@ type Check interface {
 }
 
 func AllChecks() []Check {
-	return []Check{}
+	return []Check{
+		noPoliciesCheck{},
+	}
 }
 
 func newFinding(c Check) Finding {
