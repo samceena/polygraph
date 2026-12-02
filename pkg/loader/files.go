@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 
@@ -109,6 +110,8 @@ func addObject(data []byte, in *analyzer.Input) error {
 			Namespace: p.Namespace,
 			PodLabels: p.Labels,
 		})
+	default:
+		slog.Debug("skipping document", "apiVersion", tm.APIVersion, "kind", tm.Kind)
 	}
 	return nil
 }

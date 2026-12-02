@@ -4,7 +4,7 @@ metadata:
   name: pg001
 ---
 apiVersion: apps/v1
-kid: Deployment
+kind: Deployment
 metadata:
   name: payments
   namespace: pg001
