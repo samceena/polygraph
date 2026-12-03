@@ -1,4 +1,4 @@
-// Package loader builds the analyzer.Input from YAML files or a live Cluster
+// Package loader builds the analyzer.Input from YAML files or a live Cluster.
 package loader
 
 import (
@@ -25,6 +25,8 @@ func isYAML(path string) bool {
 	ext := filepath.Ext(path)
 	return ext == ".yaml" || ext == ".yml"
 }
+
+// LoadFiles reads every .yaml/.yml file under the defined paths including files and directories recursively, and returns the objects Polygraph understands as an Input.
 func LoadFiles(paths []string) (analyzer.Input, error) {
 	in := analyzer.Input{Mode: analyzer.ModeFiles}
 	for _, root := range paths {

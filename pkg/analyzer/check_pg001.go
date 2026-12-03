@@ -23,7 +23,7 @@ func (c noPoliciesCheck) Run(in Input) []Finding {
 		}
 		f := newFinding(c)
 		f.Namespace = name
-		f.ResourceKind = "Namespace"
+		f.ResourceKind = KindNamespace
 		f.ResourceName = name
 		f.Message = fmt.Sprintf("namespace %q has %d workload(s) and no NetworkPolicies", name, len(v.Workloads))
 		f.Recommendation = "Add a default-deny ingress policy, then allow only the traffic each workload needs."

@@ -104,9 +104,9 @@ func addSources(findings []Finding, in Input) {
 		var loc SourceLocation
 		var ok bool
 		switch f.ResourceKind {
-		case "NetworkPolicy":
+		case KindNetworkPolicy:
 			loc, ok = in.PolicySources[f.Namespace+"/"+f.ResourceName]
-		case "Namespace":
+		case KindNamespace:
 			loc, ok = in.NamespaceSources[f.ResourceName]
 		}
 		if ok {

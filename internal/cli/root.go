@@ -1,4 +1,4 @@
-// cli package implements and sets up the command line
+// Package cli implements the kubectl-polygraph command line.
 package cli
 
 import (
@@ -8,11 +8,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// These will be set at build time
 var (
 	version = "dev"
 	commit  = "none"
 )
 
+// Execute runs the kubectl-polygraph command. It's what main calls.
 func Execute() error {
 	return newRootCommand().Execute()
 }
@@ -22,7 +24,7 @@ func newRootCommand() *cobra.Command {
 
 	root := &cobra.Command{
 		Use:          "kubectl-polygraph",
-		Short:        "Find out if your Kubernetes network Policies are telling the truth",
+		Short:        "Audit Kubernetes NetworkPolicies for gaps and overly permissive rules",
 		Version:      version + " (" + commit + ")",
 		SilenceUsage: true,
 		PersistentPreRun: func(cmd *cobra.Command, args []string) {

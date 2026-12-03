@@ -63,3 +63,8 @@ type Finding struct {
 	SourceFile     string   `json:"sourceFile,omitempty"`
 	SourceLine     int      `json:"sourceLine,omitempty"`
 }
+
+const (
+	KindNamespace     = "Namespace"
+	KindNetworkPolicy = "NetworkPolicy"
+)

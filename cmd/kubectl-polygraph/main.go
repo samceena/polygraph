@@ -1,3 +1,4 @@
+// Command kubectl-polygraph analyzes Kubernetes NetworkPolicies
 package main
 
 import (
