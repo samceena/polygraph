@@ -1,0 +1,69 @@
+# PG002: there's a policy for "api", but no default-deny for the whole
+# namespace. So "web" is left open and accepts traffic from anywhere.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pg002
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: pg002
+spec:
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      containers:
+        - name: api
+          image: nginx:1.27
+          resources:
+            requests:
+              memory: 10Mi
+              cpu: 1
+            limits:
+              memory: 10Mi
+              cpu: 1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: pg002
+spec:
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          resources:
+            requests:
+              memory: 10Mi
+              cpu: 1
+            limits:
+              memory: 10Mi
+              cpu: 1
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-allow-from-web
+  namespace: pg002
+spec:
+  podSelector:
+    matchLabels: { app: api } # only selects api, so this is NOT a default-deny
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: web }
+      ports:
+        - port: 8080
+          protocol: TCP

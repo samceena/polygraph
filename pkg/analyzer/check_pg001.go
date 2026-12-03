@@ -2,7 +2,7 @@ package analyzer
 
 import "fmt"
 
-// noPolicies is PG001, this is when a namespace runs workloads like Pods, cronjobs but has no NetworkPolicy
+// noPoliciesCheck is PG001, this is when a namespace runs workloads like Pods, cronjobs but has no NetworkPolicy
 type noPoliciesCheck struct{}
 
 func (noPoliciesCheck) ID() string           { return "PG001" }
@@ -31,16 +31,4 @@ func (c noPoliciesCheck) Run(in Input) []Finding {
 		findings = append(findings, f)
 	}
 	return findings
-}
-
-func defaultDenyIngressYAML(ns string) string {
-	return fmt.Sprintf(`apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: default-deny-ingress
-  namespace: %s
-spec:
-  podSelector: {}
-  policyTypes: [Ingress]
-`, ns)
 }

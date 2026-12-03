@@ -2,10 +2,10 @@
 
 Each check has an ID (`PGxxx`) that will never change or get reused. You can use the IDs with `--disable-checks` and `--enable-checks`.
 
-| ID | Title | Severity | Default | Looks at | Flags when |
+| ID | Title | Severity | Default | Looks at | Flags when / Description |
 |---|---|---|---|---|---|
 | [PG001](#pg001) | Namespace has no NetworkPolicies | High | On | Namespace | The namespace runs workloads but has zero NetworkPolicies, so every pod accepts all traffic |
-| [PG002](#pg002) | Missing ingress default-deny | Medium | On | Namespace | The namespace has policies, but none selects all pods (`podSelector: {}`) for Ingress |
+| [PG002](#pg002) | Missing ingress default-deny | Medium | On | Namespace | The namespace has policies, but none selects all pods (`podSelector: {}`) for Ingress. |
 | [PG003](#pg003) | Policy selects no pods | Low | On | NetworkPolicy | A non-empty `podSelector` matches no workloads in its namespace (likely a label typo) |
 | [PG004](#pg004) | Allow-all rule | High | On | NetworkPolicy | A rule allows all sources/destinations: no `from`/`to`, `namespaceSelector: {}` with no pod selector, or ingress from `0.0.0.0/0` |
 | [PG005](#pg005) | Egress to the whole internet | Medium | On | NetworkPolicy | An egress rule allows `0.0.0.0/0` or `::/0` with no `except` |
@@ -25,8 +25,10 @@ Each check has an ID (`PGxxx`) that will never change or get reused. You can use
 *Details coming.*
 
 ## PG002
+This check is based on the documentation [here](https://kubernetes.io/docs/concepts/security/security-checklist/#network-security). 
+> "Default network policies within each namespace, selecting all pods, denying everything, are in place."
 
-*Details coming.*
+Also, an example Network Policy implementation is [here](https://kubernetes.io/docs/concepts/services-networking/network-policies/#default-deny-all-ingress-traffic)
 
 ## PG003
 

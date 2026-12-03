@@ -21,3 +21,10 @@ spec:
       containers:
         - name: app
           image: nginx:1.27
+          resources:
+            requests:
+              memory: 10Mi
+              cpu: 1
+            limits:
+              memory: 10Mi
+              cpu: 1
