@@ -1,0 +1,55 @@
+# PG003: the policy's podSelector has a typo ("payment" instead of
+# "payments"), so it selects no pods and protects nothing.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pg003
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  namespace: pg003
+spec:
+  selector:
+    matchLabels: { app: payments }
+  template:
+    metadata:
+      labels: { app: payments }
+    spec:
+      containers:
+        - name: payments
+          image: nginx:1.27
+          resources:
+            requests:
+              memory: 10Mi
+              cpu: 1
+            limits:
+              memory: 10Mi
+              cpu: 1
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: pg003
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: payments-allow-from-checkout
+  namespace: pg003
+spec:
+  podSelector:
+    matchLabels: { app: payment }  # this is the typo: the pods are labelled app=payments
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: checkout }
+      ports:
+        - port: 8080
+          protocol: TCP

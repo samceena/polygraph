@@ -13,6 +13,8 @@ type Check interface {
 func AllChecks() []Check {
 	return []Check{
 		noPoliciesCheck{},
+		missingIngressDefaultDenyCheck{},
+		policySelectsNoPodsCheck{},
 	}
 }
 
