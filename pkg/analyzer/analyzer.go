@@ -95,6 +95,14 @@ func excludeNamespaces(in Input, exclude []string) Input {
 			out.Workloads = append(out.Workloads, w)
 		}
 	}
+
+	out.UnevaluatedPolicies = nil
+
+	for _, u := range in.UnevaluatedPolicies {
+		if !skip[u.Namespace] {
+			out.UnevaluatedPolicies = append(out.UnevaluatedPolicies, u)
+		}
+	}
 	return out
 }
 

@@ -16,6 +16,9 @@ func AllChecks() []Check {
 		missingIngressDefaultDenyCheck{},
 		policySelectsNoPodsCheck{},
 		allowAllRuleCheck{},
+		egressToInternetCheck{},
+		missingEgressDefaultDenyCheck{},
+		policyNotEvaluatedCheck{},
 	}
 }
 

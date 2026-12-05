@@ -15,6 +15,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/yaml"
 
@@ -68,6 +69,13 @@ func loadFile(path string, in *analyzer.Input) error {
 	}
 }
 
+var unevaluatedKinds = map[schema.GroupKind]bool{
+	{Group: "projectcalico.org", Kind: "GlobalNetworkPolicy"}:     true,
+	{Group: "projectcalico.org", Kind: "NetworkPolicy"}:           false,
+	{Group: "crd.projectcalico.org", Kind: "GlobalNetworkPolicy"}: true,
+	{Group: "crd.projectcalico.org", Kind: "NetworkPolicy"}:       false,
+}
+
 func addObject(data []byte, in *analyzer.Input) error {
 	var tm metav1.TypeMeta
 	if err := yaml.Unmarshal(data, &tm); err != nil {
@@ -113,7 +121,27 @@ func addObject(data []byte, in *analyzer.Input) error {
 			PodLabels: p.Labels,
 		})
 	default:
-		slog.Debug("skipping document", "apiVersion", tm.APIVersion, "kind", tm.Kind)
+		gk := schema.FromAPIVersionAndKind(tm.APIVersion, tm.Kind).GroupKind()
+		clusterScoped, ok := unevaluatedKinds[gk]
+		if !ok {
+			slog.Debug("skipping document", "apiVersion", tm.APIVersion, "kind", tm.Kind)
+			return nil
+		}
+		var obj metav1.PartialObjectMetadata
+		if err := yaml.Unmarshal(data, &obj); err != nil {
+			return fmt.Errorf("decoding %s: %w", gk, err)
+		}
+		if clusterScoped {
+			obj.Namespace = ""
+		} else {
+			defaultNamespace(&obj.ObjectMeta)
+		}
+		in.UnevaluatedPolicies = append(in.UnevaluatedPolicies, analyzer.UnevaluatedPolicy{
+			APIVersion: tm.APIVersion,
+			Kind:       tm.Kind,
+			Name:       obj.Name,
+			Namespace:  obj.Namespace,
+		})
 	}
 	return nil
 }
