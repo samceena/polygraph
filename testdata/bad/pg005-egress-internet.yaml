@@ -1,0 +1,55 @@
+# PG005: "frontend" can send traffic to any IP address on 443.
+# That includes the private network and the cloud metadata endpoint, not just the internet.
+apiVersion: v1                                   
+kind: Namespace
+metadata:
+  name: pg005
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: pg005
+spec:
+  selector:
+    matchLabels: { app: frontend }
+  template:
+    metadata:
+      labels: { app: frontend }
+    spec:
+      containers:
+        - name: frontend
+          image: nginx:1.27
+          resources:
+            requests:
+              memory: 10Mi
+              cpu: 1
+            limits:
+              memory: 10Mi
+              cpu: 1
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: pg005
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-egress
+  namespace: pg005
+spec:
+  podSelector:
+    matchLabels: { app: frontend }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - port: 443
+          protocol: TCP

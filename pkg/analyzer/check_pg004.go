@@ -87,7 +87,7 @@ func allowAllReason(peers []networkingv1.NetworkPolicyPeer, dir direction) (stri
 		if isEmptySelector(peer.NamespaceSelector) && (peer.PodSelector == nil || isEmptySelector(peer.PodSelector)) {
 			return fmt.Sprintf("peer %d selects every namespace (namespaceSelector: {}) and every pod in them", i), true
 		}
-		if dir == dirIngress && peer.IPBlock != nil && isAnyCIDR(peer.IPBlock.CIDR) && len(peer.IPBlock.Except) == 0 {
+		if dir == dirIngress && allowsAnyIP(peer) {
 			return fmt.Sprintf("peer %d allows ipBlock %s with no except, so it allows traffic from any IP address", i, peer.IPBlock.CIDR), true
 		}
 	}
@@ -97,4 +97,8 @@ func allowAllReason(peers []networkingv1.NetworkPolicyPeer, dir direction) (stri
 func isAnyCIDR(cidr string) bool {
 	prefix, err := netip.ParsePrefix(cidr)
 	return err == nil && prefix.Bits() == 0
+}
+
+func allowsAnyIP(peer networkingv1.NetworkPolicyPeer) bool {
+	return peer.IPBlock != nil && isAnyCIDR(peer.IPBlock.CIDR) && len(peer.IPBlock.Except) == 0
 }
