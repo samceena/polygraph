@@ -28,18 +28,28 @@ type Workload struct {
 	Source    SourceLocation
 }
 
+type UnevaluatedPolicy struct {
+	APIVersion string
+	Kind       string
+	Name       string
+	Namespace  string // this is empty for cluster-scoped kinds.
+	Source     SourceLocation
+}
+
 type Input struct {
-	Namespaces       []corev1.Namespace
-	NetworkPolicies  []networkingv1.NetworkPolicy
-	Workloads        []Workload
-	Mode             Mode
-	PolicySources    map[string]SourceLocation
-	NamespaceSources map[string]SourceLocation
+	Namespaces          []corev1.Namespace
+	NetworkPolicies     []networkingv1.NetworkPolicy
+	Workloads           []Workload
+	Mode                Mode
+	PolicySources       map[string]SourceLocation
+	NamespaceSources    map[string]SourceLocation
+	UnevaluatedPolicies []UnevaluatedPolicy
 }
 
 type Options struct {
 	ExcludeNamespaces []string
 	DisabledChecks    []string
+	EnabledChecks     []string // turn on opt-in checks
 }
 
 var DefaultExcludedNamespaces = []string{

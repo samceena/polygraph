@@ -1,4 +1,3 @@
-// Package analyzer is Polygraph's analysis engine.
 package analyzer
 
 import (
@@ -64,3 +63,8 @@ type Finding struct {
 	SourceFile     string   `json:"sourceFile,omitempty"`
 	SourceLine     int      `json:"sourceLine,omitempty"`
 }
+
+const (
+	KindNamespace     = "Namespace"
+	KindNetworkPolicy = "NetworkPolicy"
+)

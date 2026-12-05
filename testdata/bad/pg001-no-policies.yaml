@@ -4,7 +4,7 @@ metadata:
   name: pg001
 ---
 apiVersion: apps/v1
-kid: Deployment
+kind: Deployment
 metadata:
   name: payments
   namespace: pg001
@@ -21,3 +21,10 @@ spec:
       containers:
         - name: app
           image: nginx:1.27
+          resources:
+            requests:
+              memory: 10Mi
+              cpu: 1
+            limits:
+              memory: 10Mi
+              cpu: 1
