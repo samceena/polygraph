@@ -4,6 +4,7 @@ package loader
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -115,8 +116,8 @@ func TestLoadFilesCoreKinds(t *testing.T) {
 	if in.Mode != analyzer.ModeFiles {
 		t.Errorf("Mode = %v, want ModeFiles", in.Mode)
 	}
-	if len(in.Namespaces) != 1 || in.Namespaces[0].Name != "shop" {
-		t.Errorf("Namespaces = %+v, want one named shop", in.Namespaces)
+	if got := namespaceNames(in); !slices.Equal(got, []string{"shop", "default"}) {
+		t.Errorf("Namespaces = %v, want [shop default]", got)
 	}
 	if len(in.NetworkPolicies) != 1 || in.NetworkPolicies[0].Name != "deny" {
 		t.Errorf("NetworkPolicies = %+v, want one named deny", in.NetworkPolicies)
@@ -335,8 +336,8 @@ func TestLoadFilesList(t *testing.T) {
 
 	const listLine = 6 // the line where "apiVersion: v1 / kind: List" starts
 
-	if len(in.Namespaces) != 1 || in.Namespaces[0].Name != "shop" {
-		t.Errorf("Namespaces = %+v, want one named shop", in.Namespaces)
+	if got := namespaceNames(in); !slices.Equal(got, []string{"shop"}) {
+		t.Errorf("Namespaces = %v, want [shop]", got)
 	}
 
 	if len(in.NetworkPolicies) != 1 || in.NetworkPolicies[0].Name != "deny" {
@@ -369,5 +370,136 @@ func TestLoadFilesListBadItem(t *testing.T) {
 	_, err := LoadFiles([]string{path})
 	if err == nil || !strings.Contains(err.Error(), "list item 0") {
 		t.Fatalf("err = %v, want an error naming list item 0", err)
+	}
+}
+
+func namespaceNames(in analyzer.Input) []string {
+	names := make([]string, 0, len(in.Namespaces))
+	for _, ns := range in.Namespaces {
+		names = append(names, ns.Name)
+	}
+	return names
+}
+
+func TestLoadFilesInfersNamespaces(t *testing.T) {
+	dir := t.TempDir()
+	first := writeFile(t, dir, "a.yaml", `apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels: {team: web}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoices
+  namespace: billing
+spec:
+  template:
+    metadata:
+      labels: {app: invoices}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug
+`)
+	writeFile(t, dir, "b.yaml", `apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+`)
+
+	in, err := LoadFiles([]string{dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Declared first, then inferred ones in sorted order, the  duplicate shop is dropped.
+	want := []string{"shop", "billing", "default"}
+	if got := namespaceNames(in); !slices.Equal(got, want) {
+		t.Fatalf("Namespaces = %v, want %v", got, want)
+	}
+
+	for _, ns := range in.Namespaces {
+		if got := ns.Labels["kubernetes.io/metadata.name"]; got != ns.Name {
+			t.Errorf("namespace %s: kubernetes.io/metadata.name = %q, want %q", ns.Name, got, ns.Name)
+		}
+	}
+	if got := in.Namespaces[0].Labels["team"]; got != "web" {
+		t.Errorf("shop label team = %q, want web (existing labels  must be kept)", got)
+	}
+
+	if len(in.NamespaceSources) != 1 {
+		t.Errorf("NamespaceSources = %v, want only shop (inferred  namespaces have no file)", in.NamespaceSources)
+	}
+	if got := in.NamespaceSources["shop"]; got.File != first || got.Line != 1 {
+		t.Errorf("shop source = %+v, want %s:1 (the first  declaration)", got, first)
+	}
+}
+
+const moreNonCoreYAML = `apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: shop
+---
+apiVersion: policy.networking.k8s.io/v1beta1
+kind: ClusterNetworkPolicy
+metadata:
+  name: admin-deny
+---
+apiVersion: networking.k8s.aws/v1alpha1
+kind: ClusterNetworkPolicy
+metadata:
+  name: aws-protect
+---
+apiVersion: crd.antrea.io/v1beta1
+kind: ClusterNetworkPolicy
+metadata:
+  name: antrea-acnp
+  namespace: shop
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicyList
+items: []
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+`
+
+func TestLoadFilesMoreUnevaluatedPolicies(t *testing.T) {
+	path := writeFile(t, t.TempDir(), "policies.yaml", moreNonCoreYAML)
+
+	in, err := LoadFiles([]string{path})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(in.NetworkPolicies) != 0 {
+		t.Errorf("no core NetworkPolicy expected, got %+v", in.NetworkPolicies)
+	}
+
+	tests := []struct {
+		apiVersion, kind, name, namespace string
+	}{
+		// Namespaced kind from the table keeps its namespace.
+		{"cilium.io/v2", "CiliumNetworkPolicy", "allow-dns", "shop"},
+		// Upstream and AWS ClusterNetworkPolicy share a kind name, both are cluster-wide.
+		{"policy.networking.k8s.io/v1beta1", "ClusterNetworkPolicy", "admin-deny", ""},
+		{"networking.k8s.aws/v1alpha1", "ClusterNetworkPolicy", "aws-protect", ""},
+		// Unknown *NetworkPolicy kind: scope unknown, so cluster-wide even if the YAML sets a namespace.
+		{"crd.antrea.io/v1beta1", "ClusterNetworkPolicy", "antrea-acnp", ""},
+	}
+	// NetworkPolicyList and ConfigMap must be skipped.
+	if len(in.UnevaluatedPolicies) != len(tests) {
+		t.Fatalf("got %d unevaluated policies, want %d: %+v", len(in.UnevaluatedPolicies), len(tests), in.UnevaluatedPolicies)
+	}
+	for i, tt := range tests {
+		got := in.UnevaluatedPolicies[i]
+		if got.APIVersion != tt.apiVersion || got.Kind != tt.kind || got.Name != tt.name || got.Namespace != tt.namespace {
+			t.Errorf("item %d = %+v, want %s %s %q in namespace %q", i, got, tt.apiVersion, tt.kind, tt.name, tt.namespace)
+		}
 	}
 }

@@ -6,8 +6,11 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	appsv1 "k8s.io/api/apps/v1"
 	batchv1 "k8s.io/api/batch/v1"
@@ -46,6 +49,7 @@ func LoadFiles(paths []string) (analyzer.Input, error) {
 			return analyzer.Input{}, err
 		}
 	}
+	inferNamespaces(&in)
 	return in, nil
 }
 
@@ -65,11 +69,71 @@ func loadFile(path string, in *analyzer.Input) error {
 	return nil
 }
 
+// inferNamespaces makes input.Namespace match what a cluster would have.
+// it also drops duplicate Namespace manifests, (keeping the first one),
+// adds a Namespace for every namespace that objects use but no manifest declares,
+// and sets the kubernetes.io/metadata.name label like the Kubernetes API server does.
+func inferNamespaces(in *analyzer.Input) {
+	seen := map[string]bool{}
+	unique := in.Namespaces[:0]
+	for _, ns := range in.Namespaces {
+		if seen[ns.Name] {
+			slog.Warn("namespace declared more than once, using the first", "namespace", ns.Name, "first", in.NamespaceSources[ns.Name].File)
+			continue
+		}
+		seen[ns.Name] = true
+		unique = append(unique, ns)
+	}
+	in.Namespaces = unique
+
+	used := map[string]bool{}
+	for _, p := range in.NetworkPolicies {
+		used[p.Namespace] = true
+	}
+	for _, w := range in.Workloads {
+		used[w.Namespace] = true
+	}
+	for _, u := range in.UnevaluatedPolicies {
+		if u.Namespace != "" {
+			used[u.Namespace] = true
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(used)) {
+		if !seen[name] {
+			in.Namespaces = append(in.Namespaces, corev1.Namespace{
+				ObjectMeta: metav1.ObjectMeta{Name: name},
+			})
+		}
+	}
+	for i := range in.Namespaces {
+		ns := &in.Namespaces[i]
+		if ns.Labels == nil {
+			ns.Labels = map[string]string{}
+		}
+		if _, ok := ns.Labels[corev1.LabelMetadataName]; !ok {
+			ns.Labels[corev1.LabelMetadataName] = ns.Name
+		}
+	}
+}
+
 var unevaluatedKinds = map[schema.GroupKind]bool{
+	// Calico
 	{Group: "projectcalico.org", Kind: "GlobalNetworkPolicy"}:     true,
 	{Group: "projectcalico.org", Kind: "NetworkPolicy"}:           false,
 	{Group: "crd.projectcalico.org", Kind: "GlobalNetworkPolicy"}: true,
 	{Group: "crd.projectcalico.org", Kind: "NetworkPolicy"}:       false,
+	// Cilium
+	{Group: "cilium.io", Kind: "CiliumNetworkPolicy"}:            false,
+	{Group: "cilium.io", Kind: "CiliumClusterwideNetworkPolicy"}: true,
+	// Upstream SIG-Network
+	{Group: "policy.networking.k8s.io", Kind: "ClusterNetworkPolicy"}:       true,
+	{Group: "policy.networking.k8s.io", Kind: "AdminNetworkPolicy"}:         true,
+	{Group: "policy.networking.k8s.io", Kind: "BaselineAdminNetworkPolicy"}: true,
+	// AWS (VPC CNI / EKS Auto Mode)
+	{Group: "networking.k8s.aws", Kind: "ClusterNetworkPolicy"}:     true,
+	{Group: "networking.k8s.aws", Kind: "ApplicationNetworkPolicy"}: false,
+	{Group: "vpcresources.k8s.aws", Kind: "SecurityGroupPolicy"}:    false,
+	{Group: "eks.amazonaws.com", Kind: "SecurityGroupPolicy"}:       false,
 }
 
 func addObject(data []byte, src analyzer.SourceLocation, in *analyzer.Input) error {
@@ -85,7 +149,9 @@ func addObject(data []byte, src analyzer.SourceLocation, in *analyzer.Input) err
 			return fmt.Errorf("decoding Namespace: %w", err)
 		}
 		in.Namespaces = append(in.Namespaces, ns)
-		in.NamespaceSources[ns.Name] = src
+		if _, ok := in.NamespaceSources[ns.Name]; !ok {
+			in.NamespaceSources[ns.Name] = src
+		}
 	case "networking.k8s.io/v1/NetworkPolicy":
 		var p networkingv1.NetworkPolicy
 		if err := yaml.Unmarshal(data, &p); err != nil {
@@ -152,8 +218,12 @@ func addObject(data []byte, src analyzer.SourceLocation, in *analyzer.Input) err
 		gk := schema.FromAPIVersionAndKind(tm.APIVersion, tm.Kind).GroupKind()
 		clusterScoped, ok := unevaluatedKinds[gk]
 		if !ok {
-			slog.Debug("skipping document", "apiVersion", tm.APIVersion, "kind", tm.Kind)
-			return nil
+			if !strings.Contains(tm.Kind, "NetworkPolicy") || strings.HasSuffix(tm.Kind, "List") {
+				slog.Debug("skipping document", "apiVersion", tm.APIVersion, "kind", tm.Kind)
+				return nil
+			}
+			slog.Warn("unrecognized policy kind, and reporting it as cluster-wide", "apiVersion", tm.APIVersion, "kind", tm.Kind)
+			clusterScoped = true
 		}
 		var obj metav1.PartialObjectMetadata
 		if err := yaml.Unmarshal(data, &obj); err != nil {
