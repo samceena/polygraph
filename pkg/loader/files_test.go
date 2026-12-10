@@ -503,3 +503,31 @@ func TestLoadFilesMoreUnevaluatedPolicies(t *testing.T) {
 		}
 	}
 }
+
+const helmTemplateYAML = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "app.fullname" . }}
+spec:
+  replicas: {{ .Values.replicas }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+`
+
+func TestLoadFilesSkipsInvalidYAML(t *testing.T) {
+	path := writeFile(t, t.TempDir(), "deployment.yaml", helmTemplateYAML)
+
+	in, err := LoadFiles([]string{path})
+	if err != nil {
+		t.Fatalf("a Helm template should be skipped with a warning, not fail the run: %v", err)
+	}
+	if len(in.Workloads) != 0 {
+		t.Errorf("Workloads = %+v, want none (the templated Deployment is skipped)", in.Workloads)
+	}
+	if got := namespaceNames(in); !slices.Equal(got, []string{"shop"}) {
+		t.Errorf("Namespaces = %v, want [shop] (valid documents in the same file still load)", got)
+	}
+}

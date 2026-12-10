@@ -24,7 +24,7 @@ import (
 )
 
 func isYAML(path string) bool {
-	ext := filepath.Ext(path)
+	ext := strings.ToLower(filepath.Ext(path))
 	return ext == ".yaml" || ext == ".yml"
 }
 
@@ -139,7 +139,9 @@ var unevaluatedKinds = map[schema.GroupKind]bool{
 func addObject(data []byte, src analyzer.SourceLocation, in *analyzer.Input) error {
 	var tm metav1.TypeMeta
 	if err := yaml.Unmarshal(data, &tm); err != nil {
-		return err
+		// this is not a valid YAML
+		slog.Warn("skipping document that is not valid YAML", "file", src.File, "line", src.Line, "error", err)
+		return nil
 	}
 
 	switch tm.APIVersion + "/" + tm.Kind {
