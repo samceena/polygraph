@@ -35,3 +35,7 @@ check: fmt vet lint test
 
 clean:
 	rm -rf bin coverage.out
+
+check-code-yaml-tab-spacing:
+	sed -n '/^const .*= `/,/^`/p' $(FILE) | cat -vet
+# usage: make check-code-yaml-tab-spacing FILE=pkg/loader/files_test.go. Look for ^I`, which marks a tab, if valid ^I will not be returned
