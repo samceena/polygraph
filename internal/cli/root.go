@@ -2,6 +2,8 @@
 package cli
 
 import (
+	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 
@@ -14,19 +16,32 @@ var (
 	commit  = "none"
 )
 
-// Execute runs the kubectl-polygraph command. It's what main calls.
-func Execute() error {
-	return newRootCommand().Execute()
+// Execute runs the kubectl-polygraph command and returns the process exit code:
+// 0 which means success
+// 1 findings at or above --fail-on
+// 2 usage or runtime error
+func Execute() int {
+	err := newRootCommand().Execute()
+	switch {
+	case err == nil:
+		return 0
+	case errors.Is(err, errThreshold):
+		return 1
+	default:
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 2
+	}
 }
 
 func newRootCommand() *cobra.Command {
 	var verbose bool
 
 	root := &cobra.Command{
-		Use:          "kubectl-polygraph",
-		Short:        "Audit Kubernetes NetworkPolicies for gaps and overly permissive rules",
-		Version:      version + " (" + commit + ")",
-		SilenceUsage: true,
+		Use:           "kubectl-polygraph",
+		Short:         "Audit Kubernetes NetworkPolicies for gaps and overly permissive rules",
+		Version:       version + " (" + commit + ")",
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		PersistentPreRun: func(cmd *cobra.Command, args []string) {
 			level := slog.LevelInfo
 			if verbose {
