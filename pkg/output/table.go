@@ -47,10 +47,7 @@ func namespaceOrDash(ns string) string {
 }
 
 func summary(findings []analyzer.Finding) string {
-	counts := map[analyzer.Severity]int{}
-	for _, f := range findings {
-		counts[f.Severity]++
-	}
+	counts := countBySeverity(findings)
 
 	var parts []string
 	for s := analyzer.SeverityCritical; s >= analyzer.SeverityInfo; s-- {
