@@ -5,9 +5,10 @@ import (
 	"strings"
 )
 
-// Severity is used to tell how serious a finding is. Higher values mean it is more severe
+// Severity says how serious a finding is. A higher value is more serious.
 type Severity int
 
+// Severity levels, from least to most serious.
 const (
 	SeverityInfo Severity = iota
 	SeverityLow
@@ -18,6 +19,7 @@ const (
 
 var severityNames = [...]string{"info", "low", "medium", "high", "critical"}
 
+// String returns the severity's name in lowercase, e.g. "high".
 func (s Severity) String() string {
 	if s < SeverityInfo || s > SeverityCritical {
 		return fmt.Sprintf("Severity(%d)", int(s))
@@ -25,6 +27,8 @@ func (s Severity) String() string {
 	return severityNames[s]
 }
 
+// ParseSeverity turns a name like "high" into a Severity.
+// Case and surrounding spaces are ignored.
 func ParseSeverity(v string) (Severity, error) {
 	for i, name := range severityNames {
 		if strings.EqualFold(strings.TrimSpace(v), name) {
@@ -34,6 +38,8 @@ func ParseSeverity(v string) (Severity, error) {
 	return 0, fmt.Errorf("unknown severity %q (want one of %s)", v, strings.Join(severityNames[:], ", "))
 }
 
+// MarshalText writes the severity as its name, so JSON shows "high"
+// instead of a number.
 func (s Severity) MarshalText() ([]byte, error) {
 	if s < SeverityInfo || s > SeverityCritical {
 		return nil, fmt.Errorf("invalid severity %d", int(s))
@@ -41,6 +47,7 @@ func (s Severity) MarshalText() ([]byte, error) {
 	return []byte(s.String()), nil
 }
 
+// UnmarshalText reads a severity name back. It is the reverse of MarshalText.
 func (s *Severity) UnmarshalText(b []byte) error {
 	parsed, err := ParseSeverity(string(b))
 	if err != nil {
@@ -50,12 +57,13 @@ func (s *Severity) UnmarshalText(b []byte) error {
 	return nil
 }
 
+// Finding is one problem a check found, in a namespace or a policy.
 type Finding struct {
-	CheckID        string   `json:"checkId"`
+	CheckID        string   `json:"checkId"` // e.g. "PG001"
 	Title          string   `json:"title"`
 	Severity       Severity `json:"severity"`
 	Namespace      string   `json:"namespace"`
-	ResourceKind   string   `json:"resourceKind"`
+	ResourceKind   string   `json:"resourceKind"` // "Namespace" or "NetworkPolicy"
 	ResourceName   string   `json:"resourceName"`
 	Message        string   `json:"message"`
 	Recommendation string   `json:"recommendation"`
@@ -64,6 +72,7 @@ type Finding struct {
 	SourceLine     int      `json:"sourceLine,omitempty"`
 }
 
+// Resource kinds used in Finding.ResourceKind.
 const (
 	KindNamespace     = "Namespace"
 	KindNetworkPolicy = "NetworkPolicy"

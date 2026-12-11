@@ -1,15 +1,16 @@
 package analyzer
 
-// The purpose of this interface is to inspect or check inputs and return findings based on what was checked, it'll check against predefined rules.
+// Check is one rule, for example PG001. It looks at the input and returns a finding for each problem it sees.
 type Check interface {
-	ID() string
+	ID() string // e.g. "PG001"
 	Title() string
 	Severity() Severity
 	Description() string
-	DefaultEnabled() bool
+	DefaultEnabled() bool // false for opt-in checks like PG006
 	Run(in Input) []Finding
 }
 
+// AllChecks returns every check including the opt-in ones in ID order.
 func AllChecks() []Check {
 	return []Check{
 		noPoliciesCheck{},

@@ -1,0 +1,74 @@
+{
+  "summary": {
+    "total": 5,
+    "critical": 0,
+    "high": 3,
+    "medium": 0,
+    "low": 1,
+    "info": 1
+  },
+  "findings": [
+    {
+      "checkId": "PG001",
+      "title": "Namespace has no NetworkPolicies",
+      "severity": "high",
+      "namespace": "shop",
+      "resourceKind": "Namespace",
+      "resourceName": "shop",
+      "message": "namespace \"shop\" has 2 workload(s) and no NetworkPolicies",
+      "recommendation": "Add a default-deny ingress policy.",
+      "remediation": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\n",
+      "sourceFile": "manifests/shop.yaml",
+      "sourceLine": 1
+    },
+    {
+      "checkId": "PG004",
+      "title": "Allow-all rule",
+      "severity": "high",
+      "namespace": "shop",
+      "resourceKind": "NetworkPolicy",
+      "resourceName": "api",
+      "message": "policy \"api\": spec.ingress[0] has no \"from\", so it allows traffic from every source",
+      "recommendation": "Allow only the sources that need access.",
+      "sourceFile": "manifests/api-policy.yaml",
+      "sourceLine": 12
+    },
+    {
+      "checkId": "PG004",
+      "title": "Allow-all rule",
+      "severity": "high",
+      "namespace": "shop",
+      "resourceKind": "NetworkPolicy",
+      "resourceName": "api",
+      "message": "policy \"api\": spec.ingress[1] peer 0 selects every namespace (TCP/80|443)",
+      "recommendation": "Allow only the sources that need access.",
+      "sourceFile": "manifests/api-policy.yaml",
+      "sourceLine": 12
+    },
+    {
+      "checkId": "PG003",
+      "title": "Policy selects no pods",
+      "severity": "low",
+      "namespace": "shop",
+      "resourceKind": "NetworkPolicy",
+      "resourceName": "typo",
+      "message": "policy \"typo\" selects no pods",
+      "recommendation": "Check the podSelector labels."
+    },
+    {
+      "checkId": "PG007",
+      "title": "Policy not evaluated",
+      "severity": "info",
+      "namespace": "",
+      "resourceKind": "GlobalNetworkPolicy.projectcalico.org",
+      "resourceName": "deny-all",
+      "message": "GlobalNetworkPolicy.projectcalico.org \"deny-all\" is cluster-wide and not evaluated",
+      "recommendation": "Review it by hand.",
+      "sourceFile": "./calico/global.yaml",
+      "sourceLine": 3
+    }
+  ],
+  "notRun": [
+    "PG006"
+  ]
+}

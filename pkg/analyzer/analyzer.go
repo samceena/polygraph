@@ -8,7 +8,10 @@ import (
 	"strings"
 )
 
-// Analyze runs the selected checks against input and will return their sorted findings. Also, it returns an error if opts names an unknown check, or enables and disables the same one.
+// Analyze runs the checks on the input and returns what they found, sorted
+// with the most serious first.
+// It returns an error if opts names a check that doesn't exist,
+// or turns the same check both on and off.
 func Analyze(in Input, opts Options) ([]Finding, error) {
 	checks, err := selectChecks(AllChecks(), opts)
 	if err != nil {
@@ -106,7 +109,16 @@ func excludeNamespaces(in Input, exclude []string) Input {
 	return out
 }
 
+// addSources fills in each finding's file and line (in file mode only), so
+// SARIF can point at them. A namespace with no manifest of its own uses the first workload found in it.
 func addSources(findings []Finding, in Input) {
+	firstWorkload := map[string]SourceLocation{}
+	for _, w := range in.Workloads {
+		if _, seen := firstWorkload[w.Namespace]; !seen && w.Source.File != "" {
+			firstWorkload[w.Namespace] = w.Source
+		}
+	}
+
 	for i := range findings {
 		f := &findings[i]
 		var loc SourceLocation
@@ -116,11 +128,13 @@ func addSources(findings []Finding, in Input) {
 			loc, ok = in.PolicySources[f.Namespace+"/"+f.ResourceName]
 		case KindNamespace:
 			loc, ok = in.NamespaceSources[f.ResourceName]
+			if !ok {
+				loc, ok = firstWorkload[f.ResourceName]
+			}
 		}
 		if ok {
 			f.SourceFile, f.SourceLine = loc.File, loc.Line
 		}
-
 	}
 }
 
