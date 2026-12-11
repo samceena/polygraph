@@ -108,6 +108,28 @@ func TestAnalyze(t *testing.T) {
 		}
 	})
 
+	t.Run("a namespace with no manifest uses its first workload's source", func(t *testing.T) {
+		api := workload("shop", "api")
+		api.Source = SourceLocation{File: "app.yaml", Line: 7}
+		web := workload("shop", "web")
+		web.Source = SourceLocation{File: "other.yaml", Line: 1}
+
+		inferred := Input{
+			Namespaces: []corev1.Namespace{ns("shop")},
+			Workloads:  []Workload{api, web},
+		}
+		got, err := Analyze(inferred, DefaultOptions())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 {
+			t.Fatalf("got %d findings, want 1 (PG001 for shop)", len(got))
+		}
+		if got[0].SourceFile != "app.yaml" || got[0].SourceLine != 7 {
+			t.Errorf("source = %s:%d, want app.yaml:7 (the first workload)", got[0].SourceFile, got[0].SourceLine)
+		}
+	})
+
 	t.Run("bad options return an error and no findings", func(t *testing.T) {
 		got, err := Analyze(in, Options{DisabledChecks: []string{"PG099"}})
 		if err == nil || got != nil {
