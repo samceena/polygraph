@@ -14,6 +14,7 @@ import (
 var (
 	version = "dev"
 	commit  = "none"
+	date    = "unknown"
 )
 
 // Execute runs the kubectl-polygraph command and returns the process exit code:
@@ -36,10 +37,11 @@ func Execute() int {
 func newRootCommand() *cobra.Command {
 	var verbose bool
 
+	v, c, _ := buildInfo()
 	root := &cobra.Command{
 		Use:           "kubectl-polygraph",
 		Short:         "Audit Kubernetes NetworkPolicies for gaps and overly permissive rules",
-		Version:       version + " (" + commit + ")",
+		Version:       v + " (" + c + ")",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		PersistentPreRun: func(cmd *cobra.Command, args []string) {
@@ -53,5 +55,7 @@ func newRootCommand() *cobra.Command {
 	}
 	root.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "print debug logs to stderr")
 	root.AddCommand(newAnalyzeCommand())
+	root.AddCommand(newChecksCommand())
+	root.AddCommand(newVersionCommand())
 	return root
 }

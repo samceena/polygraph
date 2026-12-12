@@ -107,7 +107,10 @@ func TestAnalyzeUsageErrors(t *testing.T) {
 		{"unknown --fail-on value", []string{"-f", badDir, "--fail-on", "severe"}, "--fail-on"},
 		{"unknown check ID", []string{"-f", badDir, "--disable-checks", "PG099"}, "unknown check ID"},
 		{"same check on and off", []string{"-f", badDir, "--enable-checks", "PG006", "--disable-checks", "PG006"}, "both enabled and disabled"},
-		{"no --filename", nil, "no --filename"},
+		{"--namespace with --filename", []string{"-f", badDir, "-n", "shop"}, "only apply to cluster mode"},
+		{"--all-namespaces with --filename", []string{"-f", badDir, "-A"}, "only apply to cluster mode"},
+		{"--context with --filename", []string{"-f", badDir, "--context", "kind-kind"}, "only apply to cluster mode"},
+		{"--namespace with --all-namespaces", []string{"-n", "shop", "-A"}, "can't be used together"},
 		{"missing path", []string{"-f", "does-not-exist"}, "loading manifests"},
 		{"unknown flag", []string{"--nope"}, "unknown flag"},
 	}

@@ -107,8 +107,8 @@ func writeSARIF(w io.Writer, r Report) error {
 			Name:                 c.Title(),
 			ShortDescription:     sarifText{c.Title()},
 			FullDescription:      sarifText{c.Description()},
-			HelpURI:              checksDocURL + strings.ToLower(c.ID()),
-			Help:                 sarifText{c.Description() + " See " + checksDocURL + strings.ToLower(c.ID())},
+			HelpURI:              CheckDocURL(c.ID()),
+			Help:                 sarifText{c.Description() + " See " + CheckDocURL(c.ID())},
 			DefaultConfiguration: sarifLevel{levelFor(c.Severity())},
 			Properties: sarifRuleProps{
 				Tags:             []string{"security", "kubernetes", "networkpolicy"},
@@ -202,4 +202,9 @@ func fingerprint(f analyzer.Finding, seen map[string]int) string {
 		return fmt.Sprintf("%s/%d", key, n)
 	}
 	return key
+}
+
+// CheckDocURL returns the link to a check's section in docs/checks.md.
+func CheckDocURL(id string) string {
+	return checksDocURL + strings.ToLower(id)
 }
