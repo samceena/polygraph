@@ -17,6 +17,9 @@ var errThreshold = errors.New("findings at or above the --fail-on severity")
 
 type analyzeFlags struct {
 	files         []string
+	namespace     string
+	allNamespaces bool
+	kubeContext   string
 	output        string
 	failOn        string
 	exclude       []string
@@ -29,7 +32,7 @@ func newAnalyzeCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "analyze",
-		Short: "Analyze NetworkPolicies in YAML files",
+		Short: "Analyze NetworkPolicies in YAML files or a live Kubernetes cluster",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runAnalyze(cmd, fl)
@@ -39,6 +42,9 @@ func newAnalyzeCommand() *cobra.Command {
 	f := cmd.Flags()
 
 	f.StringSliceVarP(&fl.files, "filename", "f", nil, "YAML files or directories to analyze")
+	f.StringVarP(&fl.namespace, "namespace", "n", "", "analyze only this namespace (cluster mode)")
+	f.BoolVarP(&fl.allNamespaces, "all-namespaces", "A", false, "analyze all namespaces (the default in cluster mode)")
+	f.StringVar(&fl.kubeContext, "context", "", "kubeconfig context to use (cluster mode)")
 	f.StringVarP(&fl.output, "output", "o", string(output.FormatTable),
 		fmt.Sprintf("output format, one of %v", output.Formats))
 	f.StringVar(&fl.failOn, "fail-on", "none", "exit 1 if any finding is at or above this severity: none|info|low|medium|high|critical")
@@ -57,13 +63,10 @@ func runAnalyze(cmd *cobra.Command, fl analyzeFlags) error {
 	if err != nil {
 		return err
 	}
-	if len(fl.files) == 0 {
-		return errors.New("no --filename given (cluster mode is not supported yet)")
-	}
 
-	in, err := loader.LoadFiles(fl.files)
+	in, err := loadInput(cmd, fl)
 	if err != nil {
-		return fmt.Errorf("loading manifests: %w", err)
+		return err
 	}
 
 	opts := analyzer.Options{
@@ -118,4 +121,29 @@ func anyAtOrAbove(findings []analyzer.Finding, min analyzer.Severity) bool {
 	return slices.ContainsFunc(findings, func(f analyzer.Finding) bool {
 		return f.Severity >= min
 	})
+}
+
+func loadInput(cmd *cobra.Command, fl analyzeFlags) (analyzer.Input, error) {
+	if fl.namespace != "" && fl.allNamespaces {
+		return analyzer.Input{}, errors.New("--namespace and --all-namespaces can't be used together")
+	}
+	if len(fl.files) > 0 {
+		if fl.namespace != "" || fl.allNamespaces || fl.kubeContext != "" {
+			return analyzer.Input{}, errors.New("--namespace, --all-namespaces and --context only apply to cluster mode, not with --filename")
+		}
+		in, err := loader.LoadFiles(fl.files)
+		if err != nil {
+			return analyzer.Input{}, fmt.Errorf("loading manifests: %w", err)
+		}
+		return in, nil
+	}
+	clients, err := loader.NewClients(fl.kubeContext)
+	if err != nil {
+		return analyzer.Input{}, err
+	}
+	in, err := loader.LoadCluster(cmd.Context(), clients, fl.namespace)
+	if err != nil {
+		return analyzer.Input{}, fmt.Errorf("reading cluster: %w", err)
+	}
+	return in, nil
 }
