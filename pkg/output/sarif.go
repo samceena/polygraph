@@ -127,7 +127,7 @@ func writeSARIF(w io.Writer, r Report) error {
 			Level:               levelFor(f.Severity),
 			Message:             sarifText{fmt.Sprintf("%s. %s", f.Message, f.Recommendation)},
 			Locations:           locationsFor(f),
-			PartialFingerprints: map[string]string{"polygraph/v1": fingerprint(f, seen)},
+			PartialFingerprints: map[string]string{"nerion/v1": fingerprint(f, seen)},
 		})
 	}
 
@@ -135,7 +135,7 @@ func writeSARIF(w io.Writer, r Report) error {
 		Schema:  sarifSchema,
 		Version: sarifVersion,
 		Runs: []sarifRun{{
-			Tool:    sarifTool{Driver: sarifDriver{Name: "Polygraph", InformationURI: toolURL, Rules: rules}},
+			Tool:    sarifTool{Driver: sarifDriver{Name: "Nerion", InformationURI: toolURL, Rules: rules}},
 			Results: results,
 		}},
 	}

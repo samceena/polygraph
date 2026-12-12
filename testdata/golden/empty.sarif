@@ -5,7 +5,7 @@
     {
       "tool": {
         "driver": {
-          "name": "Polygraph",
+          "name": "Nerion",
           "informationUri": "https://github.com/samceena/nerion",
           "rules": [
             {

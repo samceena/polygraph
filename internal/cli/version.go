@@ -16,7 +16,7 @@ func newVersionCommand() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			v, c, d := buildInfo()
 			_, err := fmt.Fprintf(cmd.OutOrStdout(),
-				"kubectl-polygraph %s\n  commit: %s\n  built:  %s\n  go:     %s %s/%s\n",
+				"kubectl-nerion %s\n  commit: %s\n  built:  %s\n  go:     %s %s/%s\n",
 				v, c, d, runtime.Version(), runtime.GOOS, runtime.GOARCH)
 			return err
 		},

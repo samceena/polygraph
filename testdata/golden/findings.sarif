@@ -5,7 +5,7 @@
     {
       "tool": {
         "driver": {
-          "name": "Polygraph",
+          "name": "Nerion",
           "informationUri": "https://github.com/samceena/nerion",
           "rules": [
             {
@@ -213,7 +213,7 @@
             }
           ],
           "partialFingerprints": {
-            "polygraph/v1": "PG001/shop/Namespace/shop"
+            "nerion/v1": "PG001/shop/Namespace/shop"
           }
         },
         {
@@ -236,7 +236,7 @@
             }
           ],
           "partialFingerprints": {
-            "polygraph/v1": "PG004/shop/NetworkPolicy/api"
+            "nerion/v1": "PG004/shop/NetworkPolicy/api"
           }
         },
         {
@@ -259,7 +259,7 @@
             }
           ],
           "partialFingerprints": {
-            "polygraph/v1": "PG004/shop/NetworkPolicy/api/2"
+            "nerion/v1": "PG004/shop/NetworkPolicy/api/2"
           }
         },
         {
@@ -270,7 +270,7 @@
             "text": "policy \"typo\" selects no pods. Check the podSelector labels."
           },
           "partialFingerprints": {
-            "polygraph/v1": "PG003/shop/NetworkPolicy/typo"
+            "nerion/v1": "PG003/shop/NetworkPolicy/typo"
           }
         },
         {
@@ -293,7 +293,7 @@
             }
           ],
           "partialFingerprints": {
-            "polygraph/v1": "PG007//GlobalNetworkPolicy.projectcalico.org/deny-all"
+            "nerion/v1": "PG007//GlobalNetworkPolicy.projectcalico.org/deny-all"
           }
         }
       ]

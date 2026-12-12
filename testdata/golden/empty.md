@@ -1,5 +1,5 @@
-<!-- polygraph-report -->
-### Polygraph NetworkPolicy report
+<!-- nerion-report -->
+### Nerion NetworkPolicy report
 
 No findings. :white_check_mark:
 

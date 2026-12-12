@@ -15,9 +15,9 @@ import (
 func newChecksCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "checks [CHECK-ID]",
-		Short: "List the checks Polygraph runs, or describe one",
-		Example: "  kubectl polygraph checks\n" +
-			"  kubectl polygraph checks PG004",
+		Short: "List the checks nerion runs, or describe one",
+		Example: "  kubectl nerion checks\n" +
+			"  kubectl nerion checks PG004",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 1 {
@@ -42,7 +42,7 @@ func listChecks(w io.Writer) error {
 	if err := tw.Flush(); err != nil {
 		return fmt.Errorf("writing checks: %w", err)
 	}
-	_, err := fmt.Fprintln(w, "\nRun `kubectl polygraph checks <ID>` for details.")
+	_, err := fmt.Fprintln(w, "\nRun `kubectl nerion checks <ID>` for details.")
 	return err
 }
 
@@ -54,7 +54,7 @@ func describeCheck(w io.Writer, id string) error {
 			return err
 		}
 	}
-	return fmt.Errorf("unknown check ID %q (run `kubectl polygraph checks` to list them)", id)
+	return fmt.Errorf("unknown check ID %q (run `kubectl nerion checks` to list them)", id)
 }
 
 func defaultState(c analyzer.Check) string {

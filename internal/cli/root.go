@@ -1,4 +1,4 @@
-// Package cli implements the kubectl-polygraph command line.
+// Package cli implements the kubectl-nerion command line.
 package cli
 
 import (
@@ -17,7 +17,7 @@ var (
 	date    = "unknown"
 )
 
-// Execute runs the kubectl-polygraph command and returns the process exit code:
+// Execute runs the kubectl-nerion command and returns the process exit code:
 // 0 which means success
 // 1 findings at or above --fail-on
 // 2 usage or runtime error
@@ -39,7 +39,7 @@ func newRootCommand() *cobra.Command {
 
 	v, c, _ := buildInfo()
 	root := &cobra.Command{
-		Use:           "kubectl-polygraph",
+		Use:           "kubectl-nerion",
 		Short:         "Audit Kubernetes NetworkPolicies for gaps and overly permissive rules",
 		Version:       v + " (" + c + ")",
 		SilenceUsage:  true,
