@@ -12,7 +12,7 @@ import (
 // Format is the name of an output format, as given to --output.
 type Format string
 
-// The output formats Polygraph supports.
+// The output formats Nerion supports.
 const (
 	FormatTable    Format = "table"
 	FormatJSON     Format = "json"

@@ -1,4 +1,4 @@
-// Package analyzer is Polygraph's analysis engine.
+// Package analyzer is Nerion's analysis engine.
 package analyzer
 
 import (

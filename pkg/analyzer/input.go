@@ -24,7 +24,7 @@ type SourceLocation struct {
 }
 
 // Workload is anything that runs pods, such as a Deployment or a Pod.
-// Polygraph only needs the labels its pods carry.
+// Nerion only needs the labels its pods carry.
 type Workload struct {
 	Kind      string
 	Name      string
@@ -33,7 +33,7 @@ type Workload struct {
 	Source    SourceLocation
 }
 
-// UnevaluatedPolicy is a policy Polygraph can see but does not analyze,
+// UnevaluatedPolicy is a policy Nerion can see but does not analyze,
 // for example a Calico or Cilium policy. Check PG007 reports these.
 type UnevaluatedPolicy struct {
 	APIVersion string

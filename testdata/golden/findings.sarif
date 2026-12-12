@@ -171,11 +171,11 @@
                 "text": "Policy not evaluated"
               },
               "fullDescription": {
-                "text": "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Polygraph detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for."
+                "text": "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Nerion detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for."
               },
               "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg007",
               "help": {
-                "text": "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Polygraph detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for. See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg007"
+                "text": "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Nerion detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for. See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg007"
               },
               "defaultConfiguration": {
                 "level": "note"

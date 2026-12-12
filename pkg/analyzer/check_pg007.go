@@ -13,7 +13,7 @@ func (policyNotEvaluatedCheck) Title() string        { return "Policy not evalua
 func (policyNotEvaluatedCheck) Severity() Severity   { return SeverityInfo }
 func (policyNotEvaluatedCheck) DefaultEnabled() bool { return true }
 func (policyNotEvaluatedCheck) Description() string {
-	return "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Polygraph detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for."
+	return "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Nerion detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for."
 }
 
 func (c policyNotEvaluatedCheck) Run(in Input) []Finding {
@@ -32,7 +32,7 @@ func (c policyNotEvaluatedCheck) Run(in Input) []Finding {
 		} else {
 			f.Message = fmt.Sprintf("%s %q is not evaluated, so findings in namespace %q (PG001, PG002, PG004-PG006) may be wrong", kind, u.Name, u.Namespace)
 		}
-		f.Recommendation = "Review this policy alongside Polygraph's findings: it can allow or deny traffic that Kubernetes NetworkPolicies don't show."
+		f.Recommendation = "Review this policy alongside Nerion's findings: it can allow or deny traffic that Kubernetes NetworkPolicies don't show."
 		findings = append(findings, f)
 	}
 	return findings

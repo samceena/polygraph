@@ -28,7 +28,7 @@ func isYAML(path string) bool {
 	return ext == ".yaml" || ext == ".yml"
 }
 
-// LoadFiles reads every .yaml/.yml file under the defined paths including files and directories recursively, and returns the objects Polygraph understands as an Input.
+// LoadFiles reads every .yaml/.yml file under the defined paths including files and directories recursively, and returns the objects Nerion understands as an Input.
 func LoadFiles(paths []string) (analyzer.Input, error) {
 	in := analyzer.Input{
 		Mode:             analyzer.ModeFiles,
