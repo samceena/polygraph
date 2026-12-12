@@ -1,6 +1,6 @@
 .PHONY: tidy build test cover lint fmt vet check clean
 
-BINARY := kubectl-polygraph
+BINARY := kubectl-nerion
 
 
 PKG     := github.com/samceena/nerion
@@ -14,7 +14,7 @@ tidy:
 	go mod tidy
 
 build:
-	go build -ldflags "$(LDFLAGS)" -o bin/$(BINARY) ./cmd/kubectl-polygraph
+	go build -ldflags "$(LDFLAGS)" -o bin/$(BINARY) ./cmd/kubectl-nerion
 
 test:
 	go test ./... -race

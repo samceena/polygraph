@@ -1,4 +1,4 @@
-// Command kubectl-polygraph analyzes Kubernetes NetworkPolicies
+// Command kubectl-nerion analyzes Kubernetes NetworkPolicies
 package main
 
 import (
