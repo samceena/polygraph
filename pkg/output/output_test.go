@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 // Rewrite the golden files with `go test ./pkg/output -update`, then review the diff.

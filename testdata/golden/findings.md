@@ -1,5 +1,5 @@
-<!-- polygraph-report -->
-### Polygraph NetworkPolicy report
+<!-- nerion-report -->
+### Nerion NetworkPolicy report
 
 **5 findings; 3 high, 1 low, 1 info**
 

@@ -1,7 +1,7 @@
-# How Polygraph works [Draft - work in progress]
+# How Nerion works [Draft - work in progress]
 
-Polygraph takes a set of YAML files or a running Kubernetes cluster as input.
-Regardless of where the input comes from, Polygraph looks at the NetworkPolicies, the namespaces, and the labels of the workloads (Pods, Deployments, etc.) the policies apply to.
+Nerion takes a set of YAML files or a running Kubernetes cluster as input.
+Regardless of where the input comes from, Nerion looks at the NetworkPolicies, the namespaces, and the labels of the workloads (Pods, Deployments, etc.) the policies apply to.
 
 For example, given these policies:
 

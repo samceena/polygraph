@@ -1,9 +1,9 @@
 .PHONY: tidy build test cover lint fmt vet check clean
 
-BINARY := kubectl-polygraph
+BINARY := kubectl-nerion
 
 
-PKG     := github.com/samceena/polygraph
+PKG     := github.com/samceena/nerion
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -14,7 +14,7 @@ tidy:
 	go mod tidy
 
 build:
-	go build -ldflags "$(LDFLAGS)" -o bin/$(BINARY) ./cmd/kubectl-polygraph
+	go build -ldflags "$(LDFLAGS)" -o bin/$(BINARY) ./cmd/kubectl-nerion
 
 test:
 	go test ./... -race

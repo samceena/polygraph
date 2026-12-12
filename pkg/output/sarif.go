@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 // SARIF is the format GitHub code scanning reads. Only the fields we use
@@ -17,7 +17,7 @@ import (
 const (
 	sarifVersion = "2.1.0"
 	sarifSchema  = "https://json.schemastore.org/sarif-2.1.0.json"
-	toolURL      = "https://github.com/samceena/polygraph"
+	toolURL      = "https://github.com/samceena/nerion"
 	checksDocURL = toolURL + "/blob/main/docs/checks.md#"
 )
 
@@ -127,7 +127,7 @@ func writeSARIF(w io.Writer, r Report) error {
 			Level:               levelFor(f.Severity),
 			Message:             sarifText{fmt.Sprintf("%s. %s", f.Message, f.Recommendation)},
 			Locations:           locationsFor(f),
-			PartialFingerprints: map[string]string{"polygraph/v1": fingerprint(f, seen)},
+			PartialFingerprints: map[string]string{"nerion/v1": fingerprint(f, seen)},
 		})
 	}
 
@@ -135,7 +135,7 @@ func writeSARIF(w io.Writer, r Report) error {
 		Schema:  sarifSchema,
 		Version: sarifVersion,
 		Runs: []sarifRun{{
-			Tool:    sarifTool{Driver: sarifDriver{Name: "Polygraph", InformationURI: toolURL, Rules: rules}},
+			Tool:    sarifTool{Driver: sarifDriver{Name: "Nerion", InformationURI: toolURL, Rules: rules}},
 			Results: results,
 		}},
 	}

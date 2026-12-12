@@ -1,6 +1,6 @@
 # PG007: a Calico GlobalNetworkPolicy. It's cluster-wide and blocks every pod
 # from reaching the cloud metadata endpoint, which is exactly what PG005 warns
-# about. Polygraph detects it but doesn't evaluate it so it says so instead
+# about. Nerion detects it but doesn't evaluate it so it says so instead
 # of pretending the cluster is more open than it is.
 apiVersion: projectcalico.org/v3
 kind: GlobalNetworkPolicy
