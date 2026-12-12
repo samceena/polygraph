@@ -1,4 +1,4 @@
-module github.com/samceena/polygraph
+module github.com/samceena/nerion
 
 go 1.27.2
 

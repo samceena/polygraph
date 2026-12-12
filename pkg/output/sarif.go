@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 // SARIF is the format GitHub code scanning reads. Only the fields we use
@@ -17,7 +17,7 @@ import (
 const (
 	sarifVersion = "2.1.0"
 	sarifSchema  = "https://json.schemastore.org/sarif-2.1.0.json"
-	toolURL      = "https://github.com/samceena/polygraph"
+	toolURL      = "https://github.com/samceena/nerion"
 	checksDocURL = toolURL + "/blob/main/docs/checks.md#"
 )
 

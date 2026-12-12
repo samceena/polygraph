@@ -16,7 +16,7 @@ import (
 	"k8s.io/client-go/metadata"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 // Clients holds the Kubernetes clients LoadCluster uses

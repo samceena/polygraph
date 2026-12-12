@@ -4,7 +4,7 @@ package main
 import (
 	"os"
 
-	"github.com/samceena/polygraph/internal/cli"
+	"github.com/samceena/nerion/internal/cli"
 )
 
 func main() {

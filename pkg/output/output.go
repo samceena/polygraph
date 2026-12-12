@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 // Format is the name of an output format, as given to --output.

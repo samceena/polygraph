@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 const (

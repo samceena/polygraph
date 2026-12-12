@@ -8,9 +8,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
-	"github.com/samceena/polygraph/pkg/loader"
-	"github.com/samceena/polygraph/pkg/output"
+	"github.com/samceena/nerion/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/loader"
+	"github.com/samceena/nerion/pkg/output"
 )
 
 var errThreshold = errors.New("findings at or above the --fail-on severity")

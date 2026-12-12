@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 // writeFile creates dir/name with content (making parent dirs) and returns its path.

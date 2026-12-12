@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/analyzer"
 )
 
 type jsonReport struct {

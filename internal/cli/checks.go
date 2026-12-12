@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/samceena/polygraph/pkg/analyzer"
-	"github.com/samceena/polygraph/pkg/output"
+	"github.com/samceena/nerion/pkg/analyzer"
+	"github.com/samceena/nerion/pkg/output"
 )
 
 func newChecksCommand() *cobra.Command {
